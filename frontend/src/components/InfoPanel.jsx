@@ -37,7 +37,7 @@ function InfoPanel({ country }) {
             exit={{ opacity: 0 }}
             className="loading-wrapper"
           >
-            <div className="loading-spinner" />
+            <div className="load" />
             <p className="loading-text">Loading country data...</p>
           </motion.div>
         ) : info ? (
@@ -97,9 +97,9 @@ function InfoPanel({ country }) {
                     icon="/images/globe-alt.png"
                   />
                   <InfoItem
-                    label="GDP"
+                    label="Time Zone"
                     value={`$${(info.timezones[0] ?? 0).toLocaleString()} M`}
-                    icon="/images/chat-arrow-grow.png"
+                    icon="/images/clock.png"
                   />
                   <InfoItem
                     label="Languages"
@@ -108,7 +108,7 @@ function InfoPanel({ country }) {
                         ? Object.values(info.languages).join(", ")
                         : "N/A"
                     }
-                    icon="/images/triangle-person-digging.png"
+                    icon="/images/user-language.png"
                   />
                 </div>
               </div>
