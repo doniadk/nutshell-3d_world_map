@@ -1,17 +1,21 @@
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./App.css";
-import NotFoundPage from "./pages/NotFoundPage";
-import MapPage from "./pages/MapPage";
-import CountryPage from "./pages/CountryPage";
+
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+const MapPage = lazy(() => import("./pages/MapPage"));
+const CountryPage = lazy(() => import("./pages/CountryPage"));
 
 function App() {
   return (
     <Router>
-      <Routes>
-        <Route path="/" element={<MapPage />} />
-        <Route path="/country/:id" element={<CountryPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense fallback={<div className="loader"></div>}>
+        <Routes>
+          <Route path="/" element={<MapPage />} />
+          <Route path="/country/:id" element={<CountryPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </Router>
   );
 }
