@@ -3,6 +3,8 @@ import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
 import "../styles/infoPanel.css";
 
+const API_KEY = import.meta.env.VITE_API_KEY;
+
 function InfoPanel({ country }) {
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -11,10 +13,14 @@ function InfoPanel({ country }) {
     async function fetchCountry() {
       try {
         const res = await axios.get(
-          `https://restcountries.com/v3.1/alpha/${country}`
+          `https://api.restcountries.com/countries/v5/codes.alpha_2/${country}`,
+          { headers: { Authorization: `Bearer ${API_KEY}` } },
         );
-        setInfo(res.data[0]);
-        console.log(res.data[0]);
+        console.log("test");
+        const countryData = res.data.data.objects[0];
+
+        setInfo(countryData);
+        console.log(countryData);
       } catch (error) {
         console.error("Failed to fetch country data", error);
         setInfo(null);
@@ -60,19 +66,19 @@ function InfoPanel({ country }) {
                     transition={{ type: "spring", stiffness: 200 }}
                   >
                     <img
-                      src={info.flags.svg}
+                      src={info.flag.url_svg}
                       className="flag-image"
                       alt="Country Flag"
                     />
                   </motion.div>
                   <h1 className="country-title">
-                    {info.altSpellings?.[1] || info.name?.common}
+                    {info.altSpellings?.[1] || info.names?.common}
                   </h1>
                 </div>
                 <div className="info-grid">
                   <InfoItem
                     label="Capital"
-                    value={info.capital?.[0] || "N/A"}
+                    value={info.capitals?.[0]?.name || "N/A"}
                     icon="/images/government-flag.png"
                   />
                   <InfoItem
@@ -93,7 +99,7 @@ function InfoPanel({ country }) {
                   />
                   <InfoItem
                     label="Area"
-                    value={`${(info.area ?? 0).toLocaleString()} km²`}
+                    value={`${(info.area.kilometers ?? 0).toLocaleString()} km²`}
                     icon="/images/globe-alt.png"
                   />
                   <InfoItem
@@ -104,8 +110,10 @@ function InfoPanel({ country }) {
                   <InfoItem
                     label="Languages"
                     value={
-                      info.languages
-                        ? Object.values(info.languages).join(", ")
+                      info.languages?.length
+                        ? info.languages
+                            .map((language) => language.name)
+                            .join(", ")
                         : "N/A"
                     }
                     icon="/images/user-language.png"
